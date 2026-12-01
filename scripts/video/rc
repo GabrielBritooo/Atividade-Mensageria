@@ -1,0 +1,4 @@
+cd "$(dirname "${BASH_SOURCE[0]}")/../.."
+export PATH="$PWD/.venv/bin:$PATH" AWS_PAGER="" BASH_SILENCE_DEPRECATION_WARNING=1
+PS1='\[\e[1;32m\]gabriel\[\e[0m\]:\[\e[1;34m\]atividade-mensageria\[\e[0m\]$ '
+clear

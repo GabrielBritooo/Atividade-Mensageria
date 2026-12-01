@@ -4,7 +4,7 @@ Infraestrutura de Software · ADS · CESAR School · 2026.2
 
 Comunicação assíncrona com fila compatível com o Amazon SQS: um **produtor** publica pedidos de guia de transporte do Rota Vital e **consumidores** retiram, processam e só então confirmam (apagam) cada mensagem.
 
-- **Vídeo (até 3 min):** _colar aqui o link do vídeo_
+- **Vídeo (2 min 56 s):** [video/demo-mensageria.mp4](video/demo-mensageria.mp4) (gravação real do terminal; detalhes na seção [Vídeo](#vídeo))
 
 ## Caminho escolhido
 
@@ -19,10 +19,12 @@ Para rodar no Amazon SQS de verdade (Caminho B), basta exportar `SQS_ENDPOINT=""
 ├── consumidor.py           # retira, processa, e só depois apaga
 ├── produtor.py             # publica 20 pedidos válidos + 1 inválido
 ├── requirements.txt
-├── ROTEIRO-VIDEO.md        # roteiro para gravar o vídeo
+├── ROTEIRO-VIDEO.md        # roteiro do vídeo (para regravar manualmente)
+├── video/                  # vídeo da demonstração (.mp4) e gravação original (.cast)
 ├── scripts/
 │   ├── criar_filas.sh      # cria guias (VT=15s), guias-dlq e guias-com-dlq
-│   └── gerar_prints.py     # transforma as saídas .txt em .png
+│   ├── gerar_prints.py     # transforma as saídas .txt em .png
+│   └── video/              # script que conduz a gravação do vídeo (tmux + asciinema)
 └── evidencias/             # saídas reais dos comandos (.txt) e prints (.png)
 ```
 
@@ -122,6 +124,18 @@ Resultado: **10 guias para cada consumidor**. O A ficou com R-001, R-003, ..., R
 
 Depois da 3ª falha a mensagem não voltou mais para `guias-com-dlq` (fila zerada) e foi parar em `guias-dlq`.
 
+## Vídeo
+
+[video/demo-mensageria.mp4](video/demo-mensageria.mp4) mostra, numa única execução real com 4 painéis de terminal (ElasticMQ, comandos/produtor, consumidor A, consumidor B):
+
+1. ElasticMQ subindo no Docker e a fila `guias` criada com `VisibilityTimeout=15`.
+2. O trecho do `consumidor.py` que só chama `delete_message` depois de processar.
+3. Dois consumidores (PIDs diferentes) dividindo as 21 mensagens. Nesta execução a divisão foi 11/9 e fora de ordem (por exemplo, o B pegou R-002, R-006, R-007), o que ilustra o *best-effort ordering* da fila padrão.
+4. A mensagem inválida voltando a cada 15 s (17:42:32, 17:42:47, 17:43:02) com `ApproximateReceiveCount` subindo, e `ApproximateNumberOfMessagesNotVisible = 1` enquanto ela está invisível.
+5. Opcional: a fila `guias-com-dlq` com `maxReceiveCount=3`. Depois da 3ª falha a inválida sai da fila principal e aparece na `guias-dlq`.
+
+A barra inferior mostra o relógio, para dar para conferir os 15 s. Os comandos foram digitados por um script (`scripts/video/gravar.sh`) que controla o tmux e grava com o asciinema; a saída é 100% real. O `.cast` foi convertido em MP4 com `agg` + `ffmpeg`, a 1,04x para caber em 3 minutos (os horários impressos nos logs são os reais).
+
 ## Respostas
 
 > As respostas abaixo foram escritas a partir do que observei nos experimentos.
@@ -155,7 +169,7 @@ Perdas: o hospital não recebe a guia na hora, só a confirmação de que o pedi
 Conforme a PO-CESAR-021 (uso permitido com declaração):
 
 - **Ferramenta:** Claude Code (Anthropic).
-- **Finalidade:** apoio na montagem do ambiente (instalação da AWS CLI, subida do ElasticMQ), adaptação do código do roteiro (timestamps nos logs, endpoint configurável por variável de ambiente para o Caminho B), script de criação das filas com DLQ, script que transforma as saídas em imagens e rascunho do README.
+- **Finalidade:** apoio na montagem do ambiente (instalação da AWS CLI, subida do ElasticMQ), adaptação do código do roteiro (timestamps nos logs, endpoint configurável por variável de ambiente para o Caminho B), script de criação das filas com DLQ, script que transforma as saídas em imagens, rascunho do README e gravação automatizada do vídeo (script que digita os comandos no terminal e grava a execução real).
 - **Como validei:** rodei todos os experimentos e conferi as saídas reais que estão em `evidencias/`: 20 guias geradas, intervalo de 15 s entre as reentregas da inválida, divisão 10/10 entre os dois PIDs, e a inválida indo para a `guias-dlq` depois de 3 tentativas. Revisei as respostas contra a documentação do SQS (visibility timeout, filas padrão e DLQ) e sei explicar cada parte do código.
 
 ## Referências

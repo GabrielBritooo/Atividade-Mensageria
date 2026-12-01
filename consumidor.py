@@ -43,15 +43,19 @@ def processar(pedido):
 
 print(f"[{agora()}] consumidor PID {PID} ouvindo {url}", flush=True)
 
-while True:
-    resp = sqs.receive_message(
-        QueueUrl=url, MaxNumberOfMessages=10, WaitTimeSeconds=10,
-        MessageSystemAttributeNames=["ApproximateReceiveCount"])
-    for m in resp.get("Messages", []):
-        try:
-            processar(json.loads(m["Body"]))
-            # Confirmacao: so apaga depois que o processamento deu certo.
-            sqs.delete_message(QueueUrl=url, ReceiptHandle=m["ReceiptHandle"])
-        except Exception as e:
-            print(f"[{agora()}] PID {PID} falhou; volta para a fila: {e} {m.get('Attributes')}",
-                  flush=True)
+try:
+    while True:
+        resp = sqs.receive_message(
+            QueueUrl=url, MaxNumberOfMessages=10, WaitTimeSeconds=10,
+            MessageSystemAttributeNames=["ApproximateReceiveCount"])
+        for m in resp.get("Messages", []):
+            try:
+                processar(json.loads(m["Body"]))
+                # Confirmacao: so apaga depois que o processamento deu certo.
+                sqs.delete_message(QueueUrl=url, ReceiptHandle=m["ReceiptHandle"])
+            except Exception as e:
+                print(f"[{agora()}] PID {PID} falhou; volta para a fila: {e} {m.get('Attributes')}",
+                      flush=True)
+except KeyboardInterrupt:
+    # Ctrl+C: encerra sem traceback. O que nao foi apagado continua na fila.
+    print(f"\n[{agora()}] consumidor PID {PID} encerrado", flush=True)
