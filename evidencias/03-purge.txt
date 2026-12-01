@@ -1,0 +1,8 @@
+$ aws sqs purge-queue --queue-url http://localhost:9324/000000000000/guias --endpoint-url http://localhost:9324
+$ aws sqs get-queue-attributes ... (fila vazia antes do experimento 2)
+{
+    "Attributes": {
+        "ApproximateNumberOfMessages": "0",
+        "ApproximateNumberOfMessagesNotVisible": "0"
+    }
+}

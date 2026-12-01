@@ -1,0 +1,42 @@
+$ docker ps
+CONTAINER ID   IMAGE                           COMMAND                  CREATED         STATUS         PORTS                                                             NAMES
+9530c8208a17   softwaremill/elasticmq-native   "/sbin/tini -- /opt/…"   4 seconds ago   Up 4 seconds   0.0.0.0:9324-9325->9324-9325/tcp, [::]:9324-9325->9324-9325/tcp   elasticmq
+
+$ ./scripts/criar_filas.sh
+== fila principal ==
+{
+    "QueueUrl": "http://localhost:9324/000000000000/guias"
+}
+== DLQ (opcional) ==
+DLQ: http://localhost:9324/000000000000/guias-dlq (arn:aws:sqs:elasticmq:000000000000:guias-dlq)
+{
+    "QueueUrl": "http://localhost:9324/000000000000/guias-com-dlq"
+}
+== filas existentes ==
+{
+    "QueueUrls": [
+        "http://localhost:9324/000000000000/guias-dlq",
+        "http://localhost:9324/000000000000/guias-com-dlq",
+        "http://localhost:9324/000000000000/guias"
+    ]
+}
+== atributos da fila guias ==
+{
+    "Attributes": {
+        "VisibilityTimeout": "15"
+    }
+}
+{
+    "Attributes": {
+        "ApproximateNumberOfMessagesDelayed": "0",
+        "VisibilityTimeout": "15",
+        "ApproximateNumberOfMessagesNotVisible": "0",
+        "LastModifiedTimestamp": "1796156637",
+        "QueueArn": "arn:aws:sqs:elasticmq:000000000000:guias-com-dlq",
+        "CreatedTimestamp": "1796156637",
+        "RedrivePolicy": "{\"deadLetterTargetArn\":\"arn:aws:sqs:elasticmq:000000000000:guias-dlq\",\"maxReceiveCount\":3}",
+        "ApproximateNumberOfMessages": "0",
+        "ReceiveMessageWaitTimeSeconds": "0",
+        "DelaySeconds": "0"
+    }
+}

@@ -1,0 +1,15 @@
+$ QUEUE_NAME=guias-com-dlq python consumidor.py   (saida resumida acima)
+$ aws sqs get-queue-attributes guias-com-dlq
+{
+    "Attributes": {
+        "ApproximateNumberOfMessages": "0",
+        "ApproximateNumberOfMessagesNotVisible": "0"
+    }
+}
+$ aws sqs receive-message guias-dlq (a mensagem invalida foi parar aqui)
+[
+    {
+        "Body": "{\"hospital\": \"H-Recife\"}",
+        "ReceiveCount": "4"
+    }
+]
