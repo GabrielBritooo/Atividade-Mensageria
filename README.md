@@ -4,7 +4,7 @@ Infraestrutura de Software · ADS · CESAR School · 2026.2
 
 Comunicação assíncrona com fila compatível com o Amazon SQS: um **produtor** publica pedidos de guia de transporte do Rota Vital e **consumidores** retiram, processam e só então confirmam (apagam) cada mensagem.
 
-- **Vídeo (2 min 56 s):** [video/demo-mensageria.mp4](video/demo-mensageria.mp4) (gravação real do terminal; detalhes na seção [Vídeo](#vídeo))
+- **Vídeo (2 min 56 s):** _colar aqui o link do vídeo_ (detalhes na seção [Vídeo](#vídeo))
 
 ## Caminho escolhido
 
@@ -20,7 +20,6 @@ Para rodar no Amazon SQS de verdade (Caminho B), basta exportar `SQS_ENDPOINT=""
 ├── produtor.py             # publica 20 pedidos válidos + 1 inválido
 ├── requirements.txt
 ├── ROTEIRO-VIDEO.md        # roteiro do vídeo (para regravar manualmente)
-├── video/                  # vídeo da demonstração (.mp4) e gravação original (.cast)
 ├── scripts/
 │   ├── criar_filas.sh      # cria guias (VT=15s), guias-dlq e guias-com-dlq
 │   ├── gerar_prints.py     # transforma as saídas .txt em .png
@@ -126,7 +125,7 @@ Depois da 3ª falha a mensagem não voltou mais para `guias-com-dlq` (fila zerad
 
 ## Vídeo
 
-[video/demo-mensageria.mp4](video/demo-mensageria.mp4) mostra, numa única execução real com 4 painéis de terminal (ElasticMQ, comandos/produtor, consumidor A, consumidor B):
+O vídeo mostra, numa única execução real com 4 painéis de terminal (ElasticMQ, comandos/produtor, consumidor A, consumidor B):
 
 1. ElasticMQ subindo no Docker e a fila `guias` criada com `VisibilityTimeout=15`.
 2. O trecho do `consumidor.py` que só chama `delete_message` depois de processar.
